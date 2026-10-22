@@ -1,0 +1,66 @@
+<idea-plugin>
+  <id>net.sthlabs.refinemarks</id>
+  <name>Refine Marks</name>
+  <version>0.1.0</version>
+  <vendor url="https://sthlabs.net">STH Labs</vendor>
+  <idea-version since-build="253"/>
+
+  <description><![CDATA[
+    Review code an AI wrote, mark the lines that need more work, and hand them to your CLI agent.
+    <ul>
+      <li>Select lines in an editor or a diff, press <b>Ctrl+Alt+Shift+M</b> (or right click > Mark for AI Refinement) and write a note.</li>
+      <li>Marks show as coloured bands with a gutter icon and move with the code.</li>
+      <li><b>Send Marks to CLI</b> (Ctrl+Alt+Shift+S) types <code>/refine</code> into the terminal tab running Claude Code, or copies a full prompt.</li>
+      <li>The AI resolves marks through IntelliJ's MCP server (refine_* tools) or by editing marks.json; the band turns green with its reply.</li>
+    </ul>
+  ]]></description>
+
+  <depends>com.intellij.modules.platform</depends>
+  <depends optional="true" config-file="refine-marks-terminal.xml">org.jetbrains.plugins.terminal</depends>
+  <depends optional="true" config-file="refine-marks-mcp.xml">com.intellij.mcpServer</depends>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <toolWindow id="Refine Marks" anchor="bottom" icon="AllIcons.Toolwindows.ToolWindowMessages"
+                factoryClass="net.sthlabs.refinemarks.ui.RefineMarksToolWindowFactory"/>
+    <statusBarWidgetFactory id="RefineMarksStatus" order="first"
+                            implementation="net.sthlabs.refinemarks.ui.RefineStatusBarWidgetFactory"/>
+    <applicationConfigurable parentId="tools" id="net.sthlabs.refinemarks.settings" displayName="Refine Marks"
+                             instance="net.sthlabs.refinemarks.send.RefineSettingsConfigurable"/>
+    <notificationGroup id="Refine Marks" displayType="BALLOON"/>
+    <editorFactoryListener implementation="net.sthlabs.refinemarks.MarkEditorListener"/>
+    <postStartupActivity implementation="net.sthlabs.refinemarks.RefineStartup"/>
+  </extensions>
+
+  <actions>
+    <action id="RefineMarks.Mark" class="net.sthlabs.refinemarks.actions.MarkLinesAction"
+            text="Mark for AI Refinement" description="Mark the selected lines with a note for the AI"
+            icon="AllIcons.General.Balloon">
+      <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift M"/>
+      <keyboard-shortcut keymap="Mac OS X 10.5+" first-keystroke="ctrl alt shift M" replace-all="true"/>
+      <add-to-group group-id="EditorPopupMenu" anchor="first"/>
+      <add-to-group group-id="Diff.EditorPopupMenu" anchor="first"/>
+    </action>
+    <action id="RefineMarks.Send" class="net.sthlabs.refinemarks.actions.SendToCliAction"
+            text="Send Marks to CLI" description="Hand the open marks to your CLI agent"
+            icon="AllIcons.Actions.Execute">
+      <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift S"/>
+      <keyboard-shortcut keymap="Mac OS X 10.5+" first-keystroke="ctrl alt shift S" replace-all="true"/>
+    </action>
+    <action id="RefineMarks.CopyPrompt" class="net.sthlabs.refinemarks.actions.CopyPromptAction"
+            text="Copy Marks as Prompt" description="Copy the open marks as a prompt for any CLI"
+            icon="AllIcons.Actions.Copy"/>
+    <action id="RefineMarks.ClearDone" class="net.sthlabs.refinemarks.actions.ClearDoneAction"
+            text="Clear Done Marks" description="Remove the marks the AI finished" icon="AllIcons.Actions.GC"/>
+    <action id="RefineMarks.OpenFile" class="net.sthlabs.refinemarks.actions.OpenMarksFileAction"
+            text="Open marks.json" description="Open the file the AI reads and updates" icon="AllIcons.Actions.MenuOpen"/>
+
+    <group id="RefineMarks.Menu" text="Refine Marks" popup="true">
+      <reference ref="RefineMarks.Mark"/>
+      <reference ref="RefineMarks.Send"/>
+      <reference ref="RefineMarks.CopyPrompt"/>
+      <reference ref="RefineMarks.ClearDone"/>
+      <reference ref="RefineMarks.OpenFile"/>
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+    </group>
+  </actions>
+</idea-plugin>
